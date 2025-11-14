@@ -112,6 +112,7 @@
       font-weight: 700;
       color: #f9fafb;
       text-shadow: 0 0 10px rgba(15,23,42,0.7);
+      transition: transform 0.15s ease-out;
     }
 
     .question-note {
@@ -127,6 +128,36 @@
     @keyframes fadeInUp {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Karton tam isabet olduğunda patlama ve pop efekti */
+    .burst {
+      position: absolute;
+      inset: -10px;
+      background:
+        radial-gradient(circle at center,
+          rgba(248,250,252,0.85),
+          rgba(59,130,246,0.4) 35%,
+          transparent 65%);
+      mix-blend-mode: screen;
+      pointer-events: none;
+      animation: burst 0.5s ease-out forwards;
+    }
+
+    @keyframes burst {
+      0%   { transform: scale(0.4); opacity: 0.95; }
+      60%  { transform: scale(1.1); opacity: 0.7; }
+      100% { transform: scale(1.5); opacity: 0; }
+    }
+
+    .question-text.pop {
+      animation: pop 0.35s ease-out;
+    }
+
+    @keyframes pop {
+      0%   { transform: scale(1); }
+      40%  { transform: scale(1.09); }
+      100% { transform: scale(1); }
     }
 
     .hint {
@@ -185,7 +216,6 @@
       border-color: rgba(59,130,246,0.9);
     }
 
-    /* Kullanıcı doğru seçtiği sekme */
     .unit-btn.correct-selected {
       background: radial-gradient(circle at top, #16a34a, #166534);
       border-color: rgba(74,222,128,1);
@@ -194,7 +224,6 @@
       transform: translateY(-1px);
     }
 
-    /* Cevabı gösterince sistemin vurguladığı doğru sekme */
     .unit-btn.correct-reveal {
       background: radial-gradient(circle at top, #22c55e, #15803d);
       border-color: rgba(190,242,100,0.95);
@@ -202,19 +231,16 @@
       color: #ecfdf3;
     }
 
-    /* Doğru olmayan ve cevapta işaretlenmeyen sekmeler */
     .unit-btn.dimmed {
       opacity: 0.45;
     }
 
-    /* Yanlış seçim anında kırmızı flash */
     .unit-btn.wrong-flash {
       background: linear-gradient(145deg, #5e0f0f, #7f1d1d);
       border-color: rgba(239,68,68,1);
       box-shadow: 0 0 16px rgba(239,68,68,0.8);
     }
 
-    /* Titreşim animasyonu */
     @keyframes shake {
       0%   { transform: translateX(0); }
       20%  { transform: translateX(-4px); }
@@ -231,36 +257,48 @@
     .controls {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 10px;
       justify-content: center;
-      margin-top: 4px;
-      margin-bottom: 6px;
+      margin-top: 8px;
+      margin-bottom: 10px;
     }
 
     .btn-small {
       border: 1px solid rgba(55,65,81,0.9);
       border-radius: 999px;
-      padding: 6px 10px;
-      font-size: 11px;
-      background: rgba(15,23,42,0.98);
+      padding: 10px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      background: radial-gradient(circle at top, #020617, #020617);
       color: #e5e7eb;
       cursor: pointer;
+      min-width: 150px;
+      text-align: center;
       transition:
-        background 0.12s ease,
-        border-color 0.12s ease,
-        box-shadow 0.12s ease,
-        transform 0.08s ease;
+        background 0.15s ease,
+        border-color 0.15s ease,
+        box-shadow 0.15s ease,
+        transform 0.1s ease;
     }
 
     .btn-small.primary {
-      border-color: rgba(37,99,235,1);
-      background: radial-gradient(circle at top, #1d4ed8, #1e293b);
+      border-color: rgba(59,130,246,1);
+      background: linear-gradient(120deg, #1d4ed8, #7c3aed);
+      box-shadow: 0 0 14px rgba(59,130,246,0.6);
+      color: #f9fafb;
+      animation: btnPulse 2.2s infinite;
+    }
+
+    @keyframes btnPulse {
+      0%   { box-shadow: 0 0 0 0 rgba(59,130,246,0.7); }
+      70%  { box-shadow: 0 0 0 16px rgba(59,130,246,0); }
+      100% { box-shadow: 0 0 0 0 rgba(59,130,246,0); }
     }
 
     .btn-small:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 3px 10px rgba(0,0,0,0.8);
-      border-color: rgba(59,130,246,0.95);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.9);
+      border-color: rgba(96,165,250,0.95);
     }
 
     .message {
@@ -312,7 +350,6 @@
   </div>
 
   <div class="unit-grid" id="unit-grid">
-    <!-- 8 sabit sekme -->
     <button class="unit-btn" data-unit="bam_cbs">
       <span class="short">BAM CBS</span>
       <span class="full">Bölge Adliye CBS</span>
@@ -369,8 +406,6 @@
         "Temyiz kaydı",
         "Cumhuriyet savcısı bilgi kaydı",
         "Kitaplık kaydı",
-        "İtiraz kaydı",
-        "Kanun yararına bozma kaydı",
         "Dava nakil istekleri kaydı",
         "Tebliğname kaydı",
         "Uyuşmazlığın giderilmesi başvuru kaydı",
@@ -403,7 +438,6 @@
         "Ölü muayenesi ve otopsi kaydı",
         "Disiplin hapsi kaydı",
         "Uzlaşma kaydı",
-        "İstinaf kaydı",
         "Önödeme kaydı",
         "Muhabere kaydı",
         "Bilirkişilik kaydı",
@@ -567,6 +601,7 @@
   };
 
   const questionTextEl = document.getElementById("question-text");
+  const questionCardEl = document.querySelector(".question-card");
   const unitButtons = Array.from(document.querySelectorAll(".unit-btn"));
   const btnShow = document.getElementById("btn-show");
   const btnNext = document.getElementById("btn-next");
@@ -651,19 +686,29 @@
     const unitKey = btn.dataset.unit;
     const correctUnits = cardToUnits.get(currentCard) || new Set();
 
-    // Eğer zaten doğru seçilmişse tekrar dokunma
     if (btn.classList.contains("correct-selected")) return;
 
     if (correctUnits.has(unitKey)) {
       btn.classList.add("correct-selected");
       btn.dataset.selected = "true";
     } else {
-      // Yanlış seçim: titreşim + kırmızı flash
       btn.classList.add("shake", "wrong-flash");
       setTimeout(() => {
         btn.classList.remove("shake", "wrong-flash");
       }, 420);
     }
+  }
+
+  function triggerExplosion() {
+    if (!questionCardEl) return;
+    const burst = document.createElement("div");
+    burst.className = "burst";
+    questionCardEl.appendChild(burst);
+    questionTextEl.classList.add("pop");
+    setTimeout(() => {
+      burst.remove();
+      questionTextEl.classList.remove("pop");
+    }, 520);
   }
 
   function showAnswer() {
@@ -678,15 +723,12 @@
       const isSelected = btn.classList.contains("correct-selected");
 
       if (isCorrect && !isSelected) {
-        // Doğru olup seçmediğinler
         btn.classList.add("correct-reveal");
         allCorrectChosen = false;
       } else if (!isCorrect && isSelected) {
-        // Seçmişsin ama aslında yanlış: hafif sol
         btn.classList.add("dimmed");
         allCorrectChosen = false;
       } else if (!isCorrect && !isSelected) {
-        // Hiç alakası olmayanlar: hafif sol
         btn.classList.add("dimmed");
       }
     });
@@ -695,7 +737,8 @@
       perfectCount++;
       infoPerfectEl.textContent = String(perfectCount);
       msgEl.innerHTML =
-        "🎉 Tam isabet! Bu kartonun olduğu tüm başlıkları doğru seçtin.<span>Sonraki kartona geçip tekrar dene.</span>";
+        "🎉 Tam isabet! Bu kartonun olduğu tüm başlıkları doğru seçtin.<span>Patlamayı görüp yeni kartona geç!</span>";
+      triggerExplosion();
     } else {
       msgEl.innerHTML =
         "📝 Bazı yerler eksik ya da fazla. Yeşil parlayan sekmeler bu kartonun geçtiği başlıklar.<span>Bunları not al, sonra yeni karta geç.</span>";
@@ -709,7 +752,6 @@
   btnShow.addEventListener("click", showAnswer);
   btnNext.addEventListener("click", showNewCard);
 
-  // İlk başta bir soru yükle
   prepareQuestions();
   showNewCard();
 </script>
