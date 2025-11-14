@@ -99,26 +99,74 @@
       overflow: hidden;
     }
 
+    /* Hafif aura efekti */
+    .question-card::before {
+      content: "";
+      position: absolute;
+      inset: -40%;
+      background:
+        radial-gradient(circle at top, rgba(59,130,246,0.10), transparent 60%),
+        radial-gradient(circle at bottom, rgba(147,51,234,0.10), transparent 60%);
+      opacity: 0.85;
+      pointer-events: none;
+    }
+
+    .question-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      border: 1px solid rgba(148,163,184,0.45);
+      box-shadow:
+        0 0 18px rgba(15,23,42,0.9),
+        0 0 32px rgba(37,99,235,0.25);
+      pointer-events: none;
+    }
+
     .question-label {
       font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.12em;
       color: #9ca3af;
       margin-bottom: 4px;
+      position: relative;
+      z-index: 1;
     }
 
+    /* Havalı, neon, animasyonlu karton adı */
     .question-text {
-      font-size: 17px;
-      font-weight: 700;
-      color: #f9fafb;
-      text-shadow: 0 0 10px rgba(15,23,42,0.7);
-      transition: transform 0.15s ease-out;
+      position: relative;
+      z-index: 1;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-align: center;
+
+      background: linear-gradient(120deg, #e5e7eb, #60a5fa, #a855f7, #e5e7eb);
+      background-size: 220% 220%;
+      -webkit-background-clip: text;
+      color: transparent;
+
+      text-shadow:
+        0 0 8px rgba(37,99,235,0.45),
+        0 0 18px rgba(59,130,246,0.35);
+
+      animation:
+        glowPulse 2.4s ease-in-out infinite,
+        textShine 6s linear infinite;
+      transition: transform 0.18s ease-out, opacity 0.18s ease-out;
     }
 
-    .question-note {
-      font-size: 11px;
-      color: #cbd5f5;
-      margin-top: 4px;
+    @keyframes glowPulse {
+      0%   { text-shadow: 0 0 6px rgba(59,130,246,0.4), 0 0 16px rgba(37,99,235,0.3); transform: scale(1); }
+      50%  { text-shadow: 0 0 10px rgba(129,140,248,0.8), 0 0 22px rgba(59,130,246,0.7); transform: scale(1.03); }
+      100% { text-shadow: 0 0 6px rgba(59,130,246,0.4), 0 0 16px rgba(37,99,235,0.3); transform: scale(1); }
+    }
+
+    @keyframes textShine {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
 
     .fade-in-up {
@@ -130,34 +178,47 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Karton tam isabet olduğunda patlama ve pop efekti */
+    /* Yeni kart veya tam isabette tek seferlik pop */
+    .question-text.pop {
+      animation:
+        popOnce 0.35s ease-out,
+        glowPulse 2.4s ease-in-out infinite,
+        textShine 6s linear infinite;
+    }
+
+    @keyframes popOnce {
+      0%   { transform: scale(0.9); opacity: 0; }
+      40%  { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .question-note {
+      font-size: 11px;
+      color: #cbd5f5;
+      margin-top: 4px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Patlama efekti */
     .burst {
       position: absolute;
       inset: -10px;
       background:
         radial-gradient(circle at center,
-          rgba(248,250,252,0.85),
-          rgba(59,130,246,0.4) 35%,
+          rgba(248,250,252,0.9),
+          rgba(59,130,246,0.45) 35%,
           transparent 65%);
       mix-blend-mode: screen;
       pointer-events: none;
       animation: burst 0.5s ease-out forwards;
+      z-index: 0;
     }
 
     @keyframes burst {
       0%   { transform: scale(0.4); opacity: 0.95; }
       60%  { transform: scale(1.1); opacity: 0.7; }
       100% { transform: scale(1.5); opacity: 0; }
-    }
-
-    .question-text.pop {
-      animation: pop 0.35s ease-out;
-    }
-
-    @keyframes pop {
-      0%   { transform: scale(1); }
-      40%  { transform: scale(1.09); }
-      100% { transform: scale(1); }
     }
 
     .hint {
@@ -421,28 +482,28 @@
       title: "Adli Yargı CBS",
       items: [
         "Esas kaydı",
-        "İstinabe kaydı",
-        "Tercüman kaydı",
-        "Suç eşyası kaydı",
-        "SEGBİS kaydı",
-        "Yakalama kaydı",
-        "Ailenin korunması kararlarının kaydı",
-        "Temyiz kaydı",
-        "İnfaz kaydı",
-        "Cumhuriyet savcısı bilgi kaydı",
-        "Denetimli serbestlik kaydı",
-        "Kitaplık kaydı",
-        "Hapis ile tazyik kaydı",
         "Soruşturma kaydı",
-        "Tazyik hapsi kaydı",
+        "İstinabe kaydı",
+        "Suç eşyası kaydı",
+        "Yakalama kaydı",
+        "Temyiz kaydı",
+        "Cumhuriyet savcısı bilgi kaydı",
+        "Kitaplık kaydı",
         "Ölü muayenesi ve otopsi kaydı",
-        "Disiplin hapsi kaydı",
+        "Bilirkişi kaydı",
+        "Tercüman kaydı",
         "Uzlaşma kaydı",
         "Önödeme kaydı",
-        "Muhabere kaydı",
-        "Bilirkişilik kaydı",
+        "SEGBİS kaydı",
+        "Ailenin korunması kararlarının kaydı",
+        "İnfaz kaydı",
+        "Denetimli serbestlik kaydı",
+        "Hapis ile tazyik kaydı",
+        "Tazyik hapsi kaydı",
+        "Disiplin hapsi kaydı",
         "İdari yaptırım kararlarının kaydı",
-        "Zimmet kaydı"
+        "Zimmet kaydı",
+        "Muhabere kaydı"
       ]
     },
     bam_ceza: {
@@ -541,8 +602,9 @@
         "Tereke karar kaydı",
         "Tereke kasa kaydı",
         "Mirası ret kaydı",
+        "Posta mutemet kaydı",
         "Tevzi kaydı",
-        "Zimmet kaydı",
+        "Harç tahsil müzekkeresi zimmet kaydı",
         "Vakıf tescil kaydı",
         "Vesayet adı kaydı",
         "Muhabere kaydı",
@@ -674,10 +736,10 @@
     resetButtonStates();
     msgEl.textContent = "";
 
-    questionTextEl.classList.remove("fade-in-up");
+    questionTextEl.classList.remove("fade-in-up", "pop");
     void questionTextEl.offsetWidth; // trigger reflow
     questionTextEl.textContent = currentCard;
-    questionTextEl.classList.add("fade-in-up");
+    questionTextEl.classList.add("fade-in-up", "pop");
   }
 
   function handleUnitClick(btn) {
@@ -704,10 +766,11 @@
     const burst = document.createElement("div");
     burst.className = "burst";
     questionCardEl.appendChild(burst);
+    questionTextEl.classList.remove("pop");
+    void questionTextEl.offsetWidth;
     questionTextEl.classList.add("pop");
     setTimeout(() => {
       burst.remove();
-      questionTextEl.classList.remove("pop");
     }, 520);
   }
 
