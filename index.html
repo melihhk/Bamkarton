@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Karton – Mahkeme Eşleştirme Oyunu</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <!-- Mobilde uygulama gibi açılsın -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background: radial-gradient(circle at top, #0d1525 0%, #05080f 60%, #000 100%);
+      color: #e5e7eb;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 520px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: calc(env(safe-area-inset-top, 0px) + 16px) 16px calc(env(safe-area-inset-bottom, 0px) + 20px);
+      background: linear-gradient(150deg, rgba(11,15,22,0.98), rgba(12,18,30,0.96));
+      border-radius: 0;
+      box-shadow: 0 0 0 rgba(0,0,0,0.0);
+      border-left: 1px solid rgba(31,41,55,0.85);
+      border-right: 1px solid rgba(31,41,55,0.85);
+    }
+
+    @media (min-width: 768px) {
+      .app {
+        margin-top: 18px;
+        margin-bottom: 18px;
+        border-radius: 20px;
+        box-shadow: 0 24px 70px rgba(0,0,0,0.85);
+      }
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 20px;
+      text-align: center;
+      color: #f9fafb;
+      letter-spacing: 0.04em;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #9ca3af;
+      margin-bottom: 14px;
+    }
+
+    .subtitle strong {
+      color: #e5e7eb;
+    }
+
+    .top-info {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .info-pill {
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.96);
+      border: 1px solid rgba(55,65,81,0.9);
+      font-size: 11px;
+      color: #cbd5f5;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .info-pill .val {
+      font-weight: 600;
+      color: #e5e7eb;
+    }
+
+    .question-card {
+      background: linear-gradient(135deg, #131a29 0%, #090d14 100%);
+      border-radius: 16px;
+      padding: 12px 12px 14px;
+      border: 1px solid rgba(75,85,99,0.7);
+      margin-bottom: 12px;
+      box-shadow: inset 0 0 18px rgba(0,0,0,0.55);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .question-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: #9ca3af;
+      margin-bottom: 4px;
+    }
+
+    .question-text {
+      font-size: 17px;
+      font-weight: 700;
+      color: #f9fafb;
+      text-shadow: 0 0 10px rgba(15,23,42,0.7);
+    }
+
+    .question-note {
+      font-size: 11px;
+      color: #cbd5f5;
+      margin-top: 4px;
+    }
+
+    .fade-in-up {
+      animation: fadeInUp 0.25s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hint {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+
+    .hint strong {
+      color: #e5e7eb;
+    }
+
+    .unit-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .unit-btn {
+      border: 1px solid rgba(60,70,95,0.7);
+      border-radius: 999px;
+      padding: 9px 10px;
+      font-size: 12px;
+      background: rgba(20,25,40,0.92);
+      color: #e5e7eb;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 6px;
+      transition:
+        background 0.12s ease,
+        border-color 0.12s ease,
+        box-shadow 0.12s ease,
+        transform 0.08s ease,
+        opacity 0.12s ease;
+      min-height: 36px;
+      backdrop-filter: blur(6px);
+    }
+
+    .unit-btn span.short {
+      font-weight: 600;
+    }
+
+    .unit-btn span.full {
+      font-size: 10px;
+      color: #9ca3af;
+    }
+
+    .unit-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.8);
+      border-color: rgba(59,130,246,0.9);
+    }
+
+    /* Kullanıcı doğru seçtiği sekme */
+    .unit-btn.correct-selected {
+      background: radial-gradient(circle at top, #16a34a, #166534);
+      border-color: rgba(74,222,128,1);
+      box-shadow: 0 0 16px rgba(34,197,94,0.9);
+      color: #ecfdf3;
+      transform: translateY(-1px);
+    }
+
+    /* Cevabı gösterince sistemin vurguladığı doğru sekme */
+    .unit-btn.correct-reveal {
+      background: radial-gradient(circle at top, #22c55e, #15803d);
+      border-color: rgba(190,242,100,0.95);
+      box-shadow: 0 0 20px rgba(190,242,100,0.8);
+      color: #ecfdf3;
+    }
+
+    /* Doğru olmayan ve cevapta işaretlenmeyen sekmeler */
+    .unit-btn.dimmed {
+      opacity: 0.45;
+    }
+
+    /* Yanlış seçim anında kırmızı flash */
+    .unit-btn.wrong-flash {
+      background: linear-gradient(145deg, #5e0f0f, #7f1d1d);
+      border-color: rgba(239,68,68,1);
+      box-shadow: 0 0 16px rgba(239,68,68,0.8);
+    }
+
+    /* Titreşim animasyonu */
+    @keyframes shake {
+      0%   { transform: translateX(0); }
+      20%  { transform: translateX(-4px); }
+      40%  { transform: translateX(4px); }
+      60%  { transform: translateX(-4px); }
+      80%  { transform: translateX(4px); }
+      100% { transform: translateX(0); }
+    }
+
+    .shake {
+      animation: shake 0.4s ease;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin-top: 4px;
+      margin-bottom: 6px;
+    }
+
+    .btn-small {
+      border: 1px solid rgba(55,65,81,0.9);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 11px;
+      background: rgba(15,23,42,0.98);
+      color: #e5e7eb;
+      cursor: pointer;
+      transition:
+        background 0.12s ease,
+        border-color 0.12s ease,
+        box-shadow 0.12s ease,
+        transform 0.08s ease;
+    }
+
+    .btn-small.primary {
+      border-color: rgba(37,99,235,1);
+      background: radial-gradient(circle at top, #1d4ed8, #1e293b);
+    }
+
+    .btn-small:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.8);
+      border-color: rgba(59,130,246,0.95);
+    }
+
+    .message {
+      margin-top: 6px;
+      font-size: 12px;
+      text-align: center;
+      color: #a5b4fc;
+    }
+
+    .message span {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      color: #9ca3af;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <h1>Karton – Mahkeme Eşleştirme</h1>
+  <div class="subtitle">
+    Ekrandaki kartonun <strong>hangi mahkeme/birimlerde</strong> olduğunu tahmin et.
+  </div>
+
+  <div class="top-info">
+    <div class="info-pill">
+      🧠 Toplam karton: <span class="val" id="info-total">0</span>
+    </div>
+    <div class="info-pill">
+      ✅ Tam isabet: <span class="val" id="info-perfect">0</span>
+    </div>
+    <div class="info-pill">
+      🔁 Soru: <span class="val" id="info-question">0</span>
+    </div>
+  </div>
+
+  <div class="question-card">
+    <div class="question-label">Karton</div>
+    <div class="question-text fade-in-up" id="question-text">
+      Başlamak için bir karton yükleniyor...
+    </div>
+    <div class="question-note">
+      Bu kartonun bulunduğu mahkeme/birimleri aşağıdan seç. Yanlış sekme <strong>titreyerek</strong> uyarır.
+    </div>
+  </div>
+
+  <div class="hint">
+    Karton hangi başlıklarda varsa o sekmeleri işaretle. Emin değilsen önce tahmin et, sonra <strong>Doğruları Göster</strong>.
+  </div>
+
+  <div class="unit-grid" id="unit-grid">
+    <!-- 8 sabit sekme -->
+    <button class="unit-btn" data-unit="bam_cbs">
+      <span class="short">BAM CBS</span>
+      <span class="full">Bölge Adliye CBS</span>
+    </button>
+    <button class="unit-btn" data-unit="adli_cbs">
+      <span class="short">Adli CBS</span>
+      <span class="full">Adli Yargı Cumhuriyet Başsavcılığı</span>
+    </button>
+    <button class="unit-btn" data-unit="bam_ceza">
+      <span class="short">BAM Ceza</span>
+      <span class="full">Bölge Adliye Ceza Daireleri</span>
+    </button>
+    <button class="unit-btn" data-unit="ilk_ceza">
+      <span class="short">İlk Ceza</span>
+      <span class="full">İlk Derece Ceza Mah./Hâkimlik</span>
+    </button>
+    <button class="unit-btn" data-unit="bam_hukuk">
+      <span class="short">BAM Hukuk</span>
+      <span class="full">Bölge Adliye Hukuk Daireleri</span>
+    </button>
+    <button class="unit-btn" data-unit="ilk_hukuk">
+      <span class="short">İlk Hukuk</span>
+      <span class="full">İlk Derece Hukuk Mahkemeleri</span>
+    </button>
+    <button class="unit-btn" data-unit="bam_komisyon">
+      <span class="short">BAM Kom.</span>
+      <span class="full">Bölge Adliye Komisyonu</span>
+    </button>
+    <button class="unit-btn" data-unit="ilk_komisyon">
+      <span class="short">İlk Kom.</span>
+      <span class="full">İlk Derece Adalet Komisyonu</span>
+    </button>
+  </div>
+
+  <div class="controls">
+    <button class="btn-small primary" id="btn-show">Doğruları Göster</button>
+    <button class="btn-small" id="btn-next">Sonraki Karton</button>
+  </div>
+
+  <div class="message" id="message"></div>
+</div>
+
+<script>
+  // Tüm birimlerin karton listeleri
+  const UNITS = {
+    bam_cbs: {
+      key: "bam_cbs",
+      title: "BAM CBS",
+      items: [
+        "Esas kaydı",
+        "İstinabe kaydı",
+        "Suç eşyası kaydı",
+        "Yakalama kaydı",
+        "Temyiz kaydı",
+        "Cumhuriyet savcısı bilgi kaydı",
+        "Kitaplık kaydı",
+        "İtiraz kaydı",
+        "Kanun yararına bozma kaydı",
+        "Dava nakil istekleri kaydı",
+        "Tebliğname kaydı",
+        "Uyuşmazlığın giderilmesi başvuru kaydı",
+        "Zimmet kaydı",
+        "Muhabere kaydı",
+        "Disiplin soruşturma kaydı",
+        "Teftiş kaydı",
+        "Bilgi edinme kaydı"
+      ]
+    },
+    adli_cbs: {
+      key: "adli_cbs",
+      title: "Adli Yargı CBS",
+      items: [
+        "Esas kaydı",
+        "İstinabe kaydı",
+        "Tercüman kaydı",
+        "Suç eşyası kaydı",
+        "SEGBİS kaydı",
+        "Yakalama kaydı",
+        "Ailenin korunması kararlarının kaydı",
+        "Temyiz kaydı",
+        "İnfaz kaydı",
+        "Cumhuriyet savcısı bilgi kaydı",
+        "Denetimli serbestlik kaydı",
+        "Kitaplık kaydı",
+        "Hapis ile tazyik kaydı",
+        "Soruşturma kaydı",
+        "Tazyik hapsi kaydı",
+        "Ölü muayenesi ve otopsi kaydı",
+        "Disiplin hapsi kaydı",
+        "Uzlaşma kaydı",
+        "İstinaf kaydı",
+        "Önödeme kaydı",
+        "Muhabere kaydı",
+        "Bilirkişilik kaydı",
+        "İdari yaptırım kararlarının kaydı",
+        "Zimmet kaydı"
+      ]
+    },
+    bam_ceza: {
+      key: "bam_ceza",
+      title: "BAM Ceza Dairesi",
+      items: [
+        "Esas kaydı",
+        "Duruşma ve keşif günleri kaydı",
+        "Karar kaydı",
+        "SEGBİS kaydı",
+        "İstinabe kaydı",
+        "Temyiz kaydı",
+        "Değişik işler kaydı",
+        "Taşra temyiz kaydı",
+        "Dava nakil istekleri kaydı",
+        "Dağıtım kaydı",
+        "Uyuşmazlığın giderilmesi başvuru kaydı",
+        "Zimmet kaydı",
+        "Muhabere kaydı",
+        "Disiplin soruşturma kaydı",
+        "Teftiş kaydı",
+        "Bilgi edinme kaydı"
+      ]
+    },
+    ilk_ceza: {
+      key: "ilk_ceza",
+      title: "İlk Derece Ceza Mah./Hâkimlik",
+      items: [
+        "Esas kaydı",
+        "Duruşma günleri kaydı",
+        "Keşif günleri kaydı",
+        "Karar kaydı",
+        "SEGBİS kaydı",
+        "İstinabe kaydı",
+        "Temyiz kaydı",
+        "Değişik işler kaydı",
+        "İddianamenin değerlendirilmesi kaydı",
+        "Uzlaşma kaydı",
+        "Önödeme kaydı",
+        "Bilirkişilik kaydı",
+        "Tercüman kaydı",
+        "İstinaf kaydı",
+        "İnfaz hâkimliği kaydı",
+        "Koruyucu ve destekleyici tedbir kararları kaydı",
+        "Sorgu kaydı",
+        "Muhabere kaydı",
+        "Zimmet kaydı"
+      ]
+    },
+    bam_hukuk: {
+      key: "bam_hukuk",
+      title: "BAM Hukuk Dairesi",
+      items: [
+        "Vezne kaydı",
+        "Esas kaydı",
+        "Karar kaydı",
+        "İstinabe kaydı",
+        "Temyiz kaydı",
+        "Dava nakil istekleri kaydı",
+        "Uyuşmazlığın giderilmesi başvuru kaydı",
+        "Dağıtım kaydı",
+        "Değişik işler kaydı",
+        "Posta mutemet kaydı",
+        "Zimmet kaydı",
+        "Taşra temyiz kaydı",
+        "Muhabere kaydı",
+        "Kıymetli evrak ve eşya kaydı",
+        "Disiplin soruşturma kaydı",
+        "Harç tahsil müzekkeresi kaydı",
+        "Teftiş kaydı",
+        "Sosyal inceleme-görüşme raporları kaydı",
+        "Bilgi edinme kaydı",
+        "Duruşma ve keşif günleri kaydı"
+      ]
+    },
+    ilk_hukuk: {
+      key: "ilk_hukuk",
+      title: "İlk Derece Hukuk Mahkemeleri",
+      items: [
+        "Esas kaydı",
+        "Karar kaydı",
+        "İstinabe kaydı",
+        "Temyiz kaydı",
+        "Değişik işler kaydı",
+        "Posta mutemet kaydı",
+        "Taşra istinaf veya temyiz kaydı",
+        "Kıymetli evrak ve eşya kaydı",
+        "Harç tahsil müzekkeresi kaydı",
+        "Sosyal inceleme-görüşme kaydı",
+        "Duruşma günleri kaydı",
+        "Keşif günleri kaydı",
+        "İstinaf kaydı",
+        "Ortaklığın giderilmesi satış paraları kasa kaydı",
+        "Ortaklığın giderilmesi dosyalarına mahsus esas kaydı",
+        "Tereke esas kaydı",
+        "Tereke karar kaydı",
+        "Tereke kasa kaydı",
+        "Mirası ret kaydı",
+        "Tevzi kaydı",
+        "Zimmet kaydı",
+        "Vakıf tescil kaydı",
+        "Vesayet adı kaydı",
+        "Muhabere kaydı",
+        "Hakem kararları saklama kaydı",
+        "Bilgi edinme kaydı"
+      ]
+    },
+    bam_komisyon: {
+      key: "bam_komisyon",
+      title: "BAM Komisyonu",
+      items: [
+        "Özlük kaydı",
+        "Karar kaydı",
+        "Personel nöbet kaydı",
+        "Genelge ve görüş kaydı",
+        "Duyuru kaydı",
+        "Fazla ve esnek çalışma kaydı",
+        "Hâkim bilgi kaydı",
+        "Komisyon gündem kaydı",
+        "Bilirkişi listesi kaydı",
+        "Sınav kaydı",
+        "Dava işleri kaydı",
+        "Zimmet kaydı",
+        "Muhabere kaydı",
+        "Disiplin soruşturma kaydı",
+        "Teftiş kaydı",
+        "Bilgi edinme kaydı"
+      ]
+    },
+    ilk_komisyon: {
+      key: "ilk_komisyon",
+      title: "İlk Derece Adalet Komisyonu",
+      items: [
+        "Özlük kaydı",
+        "Karar kaydı",
+        "Personel nöbet kaydı",
+        "Genelge ve görüş kaydı",
+        "Duyuru kaydı",
+        "Fazla ve esnek çalışma kaydı",
+        "Hâkim bilgi kaydı",
+        "Komisyon gündem kaydı",
+        "Bilirkişi ve tercüman listesi kaydı",
+        "Sınav kaydı",
+        "Dava işleri kaydı",
+        "Hâkim ve savcı adayları kaydı",
+        "Avukat stajyerleri kaydı",
+        "Lojman kaydı",
+        "Tasdik şerhi kaydı",
+        "Zimmet kaydı",
+        "Muhabere kaydı",
+        "Disiplin soruşturma kaydı",
+        "Teftiş kaydı",
+        "Bilgi edinme kaydı"
+      ]
+    }
+  };
+
+  const questionTextEl = document.getElementById("question-text");
+  const unitButtons = Array.from(document.querySelectorAll(".unit-btn"));
+  const btnShow = document.getElementById("btn-show");
+  const btnNext = document.getElementById("btn-next");
+  const msgEl = document.getElementById("message");
+  const infoTotalEl = document.getElementById("info-total");
+  const infoPerfectEl = document.getElementById("info-perfect");
+  const infoQuestionEl = document.getElementById("info-question");
+
+  // karton adı -> hangi unit'lerde var
+  const cardToUnits = new Map();
+
+  function buildCardMap() {
+    Object.values(UNITS).forEach(unit => {
+      unit.items.forEach(name => {
+        if (!cardToUnits.has(name)) {
+          cardToUnits.set(name, new Set());
+        }
+        cardToUnits.get(name).add(unit.key);
+      });
+    });
+  }
+
+  buildCardMap();
+
+  const allCards = Array.from(cardToUnits.keys());
+  infoTotalEl.textContent = String(allCards.length);
+
+  let questionOrder = [];
+  let currentIndex = 0;
+  let currentCard = null;
+  let perfectCount = 0;
+  let questionCount = 0;
+
+  function shuffle(array) {
+    const a = [...array];
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function prepareQuestions() {
+    questionOrder = shuffle(allCards);
+    currentIndex = 0;
+  }
+
+  function resetButtonStates() {
+    unitButtons.forEach(btn => {
+      btn.classList.remove(
+        "correct-selected",
+        "correct-reveal",
+        "dimmed",
+        "wrong-flash",
+        "shake"
+      );
+      btn.dataset.selected = "false";
+    });
+  }
+
+  function showNewCard() {
+    if (questionOrder.length === 0 || currentIndex >= questionOrder.length) {
+      prepareQuestions();
+    }
+    currentCard = questionOrder[currentIndex];
+    currentIndex++;
+    questionCount++;
+    infoQuestionEl.textContent = String(questionCount);
+
+    resetButtonStates();
+    msgEl.textContent = "";
+
+    questionTextEl.classList.remove("fade-in-up");
+    void questionTextEl.offsetWidth; // trigger reflow
+    questionTextEl.textContent = currentCard;
+    questionTextEl.classList.add("fade-in-up");
+  }
+
+  function handleUnitClick(btn) {
+    if (!currentCard) return;
+
+    const unitKey = btn.dataset.unit;
+    const correctUnits = cardToUnits.get(currentCard) || new Set();
+
+    // Eğer zaten doğru seçilmişse tekrar dokunma
+    if (btn.classList.contains("correct-selected")) return;
+
+    if (correctUnits.has(unitKey)) {
+      btn.classList.add("correct-selected");
+      btn.dataset.selected = "true";
+    } else {
+      // Yanlış seçim: titreşim + kırmızı flash
+      btn.classList.add("shake", "wrong-flash");
+      setTimeout(() => {
+        btn.classList.remove("shake", "wrong-flash");
+      }, 420);
+    }
+  }
+
+  function showAnswer() {
+    if (!currentCard) return;
+    const correctUnits = cardToUnits.get(currentCard) || new Set();
+
+    let allCorrectChosen = true;
+
+    unitButtons.forEach(btn => {
+      const key = btn.dataset.unit;
+      const isCorrect = correctUnits.has(key);
+      const isSelected = btn.classList.contains("correct-selected");
+
+      if (isCorrect && !isSelected) {
+        // Doğru olup seçmediğinler
+        btn.classList.add("correct-reveal");
+        allCorrectChosen = false;
+      } else if (!isCorrect && isSelected) {
+        // Seçmişsin ama aslında yanlış: hafif sol
+        btn.classList.add("dimmed");
+        allCorrectChosen = false;
+      } else if (!isCorrect && !isSelected) {
+        // Hiç alakası olmayanlar: hafif sol
+        btn.classList.add("dimmed");
+      }
+    });
+
+    if (allCorrectChosen) {
+      perfectCount++;
+      infoPerfectEl.textContent = String(perfectCount);
+      msgEl.innerHTML =
+        "🎉 Tam isabet! Bu kartonun olduğu tüm başlıkları doğru seçtin.<span>Sonraki kartona geçip tekrar dene.</span>";
+    } else {
+      msgEl.innerHTML =
+        "📝 Bazı yerler eksik ya da fazla. Yeşil parlayan sekmeler bu kartonun geçtiği başlıklar.<span>Bunları not al, sonra yeni karta geç.</span>";
+    }
+  }
+
+  unitButtons.forEach(btn => {
+    btn.addEventListener("click", () => handleUnitClick(btn));
+  });
+
+  btnShow.addEventListener("click", showAnswer);
+  btnNext.addEventListener("click", showNewCard);
+
+  // İlk başta bir soru yükle
+  prepareQuestions();
+  showNewCard();
+</script>
+</body>
+</html>
